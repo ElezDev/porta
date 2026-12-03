@@ -39,18 +39,12 @@
                 font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
                 -webkit-font-smoothing: antialiased;
                 text-rendering: optimizeLegibility;
-                background-color: #050814;
-                background-image:
-                    radial-gradient(circle, rgba(148, 163, 184, .22) 1px, transparent 1px);
-                background-size: 18px 18px;
-                padding: 12px;
+                background-color: #06101f;
             }
             .cd-shell {
                 position: relative;
-                min-height: calc(100vh - 24px);
+                min-height: 100vh;
                 overflow: hidden;
-                border-radius: 28px;
-                border: 1px solid rgba(255,255,255,.08);
                 background:
                     radial-gradient(900px 480px at 18% 8%, rgba(21, 114, 232, .18), transparent 58%),
                     radial-gradient(800px 420px at 88% 12%, rgba(56, 189, 248, .10), transparent 52%),

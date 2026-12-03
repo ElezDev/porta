@@ -153,7 +153,7 @@
                     @endforeach
                 @endif
                 @if(Route::has('pricing') && config('app.env') != 'demo')
-                    <li><a href="{{ action('\Modules\Superadmin\Http\Controllers\PricingController@index') }}" class="{{ request()->routeIs('pricing') ? 'is-active' : '' }}">@lang('superadmin::lang.pricing')</a></li>
+                    <li><a href="{{ url('/') }}#planes">Planes</a></li>
                 @endif
                 @if(Route::has('repair-status'))
                     <li><a href="{{ action('\Modules\Repair\Http\Controllers\CustomerRepairStatusController@index') }}" class="{{ request()->routeIs('repair-status') ? 'is-active' : '' }}">@lang('repair::lang.repair_status')</a></li>

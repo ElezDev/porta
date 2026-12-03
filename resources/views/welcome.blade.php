@@ -279,6 +279,30 @@
         .cd-soon p { margin: 0; color: #8ea0bf; font-size: 14px; }
         .cd-soon .cd-btn { margin-left: auto; white-space: nowrap; }
 
+        html { scroll-behavior: smooth; }
+        .cd-plans { position: relative; z-index: 1; padding: 72px 0 88px; scroll-margin-top: 16px; }
+        .cd-plans-head { text-align: center; margin: 0 auto 44px; max-width: 620px; }
+        .cd-plans-kicker {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(56, 189, 248, .35);
+            background: rgba(21, 114, 232, .12);
+            color: #9cc7ff;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+        .cd-plans-head h2 {
+            margin: 16px 0 0;
+            font-size: clamp(28px, 4vw, 42px);
+            font-weight: 800;
+            letter-spacing: -.03em;
+            color: #fff;
+        }
+        .cd-plans-head p { margin: 12px 0 0; color: var(--cd-muted); font-size: 16px; line-height: 1.6; }
+        @media (max-width: 720px) { .cd-plans { padding: 48px 0 60px; } }
         .cd-footer {
             border-top: 1px solid rgba(110, 150, 220, .12);
             padding: 22px 0 26px;
@@ -423,12 +447,25 @@
             </div>
         </section>
 
+        @if(Route::has('pricing') && config('app.env') != 'demo')
+            <section class="cd-plans" id="planes">
+                <div class="cd-container">
+                    <div class="cd-plans-head">
+                        <span class="cd-plans-kicker">Planes</span>
+                        <h2>Elige el plan para tu negocio</h2>
+                        <p>Empieza hoy y cambia de plan cuando lo necesites.</p>
+                    </div>
+                    @include('superadmin::pricing.partials.plans')
+                </div>
+            </section>
+        @endif
+
         <footer class="cd-footer">
             <div class="cd-container cd-footer-inner">
                 <span>{{ config('app.name', 'ultimatePOS') }} · {{ env('APP_TITLE') ?: 'All in One place' }}</span>
                 <nav class="cd-footer-links">
                     @if(Route::has('pricing') && config('app.env') != 'demo')
-                        <a href="{{ route('pricing') }}">Precios</a>
+                        <a href="#planes">Planes</a>
                     @endif
                     @if(Route::has('repair-status'))
                         <a href="{{ route('repair-status') }}">Estado de reparación</a>
