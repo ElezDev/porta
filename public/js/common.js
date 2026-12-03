@@ -131,6 +131,26 @@ $(document).ready(function() {
 
     __currency_convert_recursively($(document), $('input#p_symbol').length);
 
+    //Columnas que no deben salir en las exportaciones (acciones, checkboxes, .no-export)
+    function __export_columns(dt) {
+        var skip = ['accion', 'acción', 'acciones', 'action', 'actions'];
+        return dt.columns(':visible').indexes().filter(function(i) {
+            var th = $(dt.column(i).header());
+            var txt = $.trim(th.text()).toLowerCase();
+            return !th.hasClass('no-export') && !th.find('input[type="checkbox"]').length && skip.indexOf(txt) == -1;
+        }).toArray();
+    }
+    function __export_action(button_name) {
+        return function(e, dt, button, config) {
+            config.exportOptions = $.extend({}, config.exportOptions, { columns: __export_columns(dt) });
+            //Tablas con .hide-footer tienen botones (Add to location, etc.) en el pie: no exportarlos
+            config.footer = !$(dt.table().node()).hasClass('hide-footer');
+            $.fn.dataTable.ext.buttons[button_name].action.call(this, e, dt, button, config);
+        };
+    }
+    //Tablas que tienen exportación a Excel con foto del producto (se genera en el servidor)
+    var __photo_export_tables = ['stock_report_table', 'product_purchase_report_table', 'product_sell_report_table', 'product_table'];
+
     var buttons = [
         // {
         //     extend: 'copy',
@@ -145,6 +165,7 @@ $(document).ready(function() {
             extend: 'csv',
             text: '<i class="fa fa-file-csv" aria-hidden="true"></i> ' + LANG.export_to_csv,
             className: 'btn-sm',
+            action: __export_action('csvHtml5'),
             exportOptions: {
                 columns: ':visible',
             },
@@ -154,15 +175,33 @@ $(document).ready(function() {
             extend: 'excel',
             text: '<i class="fa fa-file-excel" aria-hidden="true"></i> ' + LANG.export_to_excel,
             className: 'btn-sm',
+            action: __export_action('excelHtml5'),
             exportOptions: {
                 columns: ':visible',
             },
             footer: true,
         },
         {
+            text: '<i class="fa fa-image" aria-hidden="true"></i> ' + (LANG.export_excel_photos || 'Excel con fotos'),
+            className: 'btn-sm',
+            available: function(dt) {
+                return __photo_export_tables.indexOf($(dt.table().node()).attr('id')) != -1;
+            },
+            action: function(e, dt) {
+                var params = $.extend({}, dt.ajax.params());
+                $.each(['draw', 'columns', 'order', 'start', 'length', 'search'], function(i, k) {
+                    delete params[k];
+                });
+                params.export_photos = 1;
+                var url = dt.ajax.url();
+                window.location = url + (url.indexOf('?') == -1 ? '?' : '&') + $.param(params);
+            },
+        },
+        {
             extend: 'print',
             text: '<i class="fa fa-print" aria-hidden="true"></i> ' + LANG.print,
             className: 'btn-sm',
+            action: __export_action('print'),
             exportOptions: {
                 columns: ':visible',
                 stripHtml: true,
@@ -189,6 +228,7 @@ $(document).ready(function() {
         extend: 'pdf',
         text: '<i class="fa fa-file-pdf" aria-hidden="true"></i> ' + LANG.export_to_pdf,
         className: 'btn-sm',
+        action: __export_action('pdfHtml5'),
         exportOptions: {
             columns: ':visible',
         },

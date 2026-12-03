@@ -65,7 +65,7 @@ class ProductController extends Controller
         $selling_price_group_count = SellingPriceGroup::countSellingPriceGroups($business_id);
         $is_woocommerce = $this->moduleUtil->isModuleInstalled('Woocommerce');
 
-        if (request()->ajax()) {
+        if (request()->ajax() || request()->has('export_photos')) {
             $query = Product::with(['media'])
                 ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')
                 ->join('units', 'products.unit_id', '=', 'units.id')
@@ -175,6 +175,37 @@ class ProductController extends Controller
 
             if (!empty(request()->get('repair_model_id'))) {
                 $products->where('products.repair_model_id', request()->get('repair_model_id'));
+            }
+
+            //Excel con foto del producto y solo columnas necesarias
+            if (request()->has('export_photos')) {
+                $rows = [];
+                foreach ($products->orderBy('products.name')->get() as $row) {
+                    $category = $row->category . (!empty($row->sub_category) ? ' / ' . $row->sub_category : '');
+                    $rows[] = ['image' => $row->image, 'values' => [
+                        $row->product,
+                        $row->sku,
+                        $category,
+                        $row->brand,
+                        $row->enable_stock ? (float) $row->current_stock : '',
+                        $row->unit,
+                        $row->max_purchase_price,
+                        $row->max_price,
+                        $row->is_inactive ? 'Inactivo' : 'Activo',
+                    ]];
+                }
+
+                return \App\Exports\ProductPhotoReportExport::download('Lista de productos', [
+                    ['label' => 'Producto', 'width' => 34],
+                    ['label' => 'SKU', 'width' => 14],
+                    ['label' => 'Categoría', 'width' => 22],
+                    ['label' => 'Marca', 'width' => 16],
+                    ['label' => 'Stock actual', 'type' => 'qty', 'width' => 13, 'total' => true],
+                    ['label' => 'Unidad', 'width' => 12],
+                    ['label' => 'Costo', 'type' => 'money', 'width' => 14],
+                    ['label' => 'Precio de venta', 'type' => 'money', 'width' => 18],
+                    ['label' => 'Estado', 'width' => 10],
+                ], $rows);
             }
 
             return Datatables::of($products)

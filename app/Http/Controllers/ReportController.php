@@ -22,6 +22,7 @@ use App\TransactionSellLine;
 use App\TransactionSellLinesPurchaseLines;
 use App\Unit;
 use App\User;
+use App\Exports\ProductPhotoReportExport;
 use App\Utils\BusinessUtil;
 use App\Utils\ModuleUtil;
 use App\Utils\ProductUtil;
@@ -333,7 +334,7 @@ class ReportController extends Controller
         } else {
             $show_manufacturing_data = 0;
         }
-        if ($request->ajax()) {
+        if ($request->ajax() || $request->has('export_photos')) {
 
             $filters = request()->only(['location_id', 'category_id', 'sub_category_id', 'brand_id', 'unit_id', 'tax_id', 'type', 
                 'only_mfg_products', 'active_state',  'not_for_selling', 'repair_model_id', 'product_id', 'active_state']);
@@ -351,6 +352,38 @@ class ReportController extends Controller
                 $product_stock_details = $products;
 
                 return view('product.partials.product_stock_details')->with(compact('product_stock_details'));
+            }
+
+            //Excel con foto del producto y solo columnas necesarias
+            if ($request->has('export_photos')) {
+                $rows = [];
+                foreach ($products->addSelect('p.image as product_image')->get() as $row) {
+                    $name = $row->product;
+                    if ($row->type == 'variable') {
+                        $name .= ' - ' . $row->product_variation . ' - ' . $row->variation_name;
+                    }
+                    $rows[] = ['image' => $row->product_image, 'values' => [
+                        $name,
+                        $row->sku,
+                        $row->location_name,
+                        $row->unit_price,
+                        $row->enable_stock ? (float) $row->stock : '',
+                        $row->unit,
+                        (float) $row->total_sold,
+                        $row->enable_stock ? (float) $row->stock_price : '',
+                    ]];
+                }
+
+                return ProductPhotoReportExport::download('Reporte de stock', [
+                    ['label' => 'Producto', 'width' => 34],
+                    ['label' => 'SKU', 'width' => 14],
+                    ['label' => 'Ubicación', 'width' => 18],
+                    ['label' => 'Precio de venta', 'type' => 'money', 'width' => 16],
+                    ['label' => 'Stock actual', 'type' => 'qty', 'width' => 13, 'total' => true],
+                    ['label' => 'Unidad', 'width' => 10],
+                    ['label' => 'Unidades vendidas', 'type' => 'qty', 'width' => 15, 'total' => true],
+                    ['label' => 'Valor del stock (costo)', 'type' => 'money', 'width' => 20, 'total' => true],
+                ], $rows);
             }
 
             $datatable =  Datatables::of($products)
@@ -1566,7 +1599,7 @@ class ReportController extends Controller
         }
 
         $business_id = $request->session()->get('user.business_id');
-        if ($request->ajax()) {
+        if ($request->ajax() || $request->has('export_photos')) {
             $variation_id = $request->get('variation_id', null);
             $query = PurchaseLine::join(
                 'transactions as t',
@@ -1628,6 +1661,40 @@ class ReportController extends Controller
                 $query->where('t.contact_id', $supplier_id);
             }
 
+            //Excel con foto del producto y solo columnas necesarias
+            if ($request->has('export_photos')) {
+                $rows = [];
+                foreach ($query->addSelect('p.image as product_image')->orderBy('t.transaction_date', 'desc')->get() as $row) {
+                    $name = $row->product_name;
+                    if ($row->product_type == 'variable') {
+                        $name .= ' - ' . $row->product_variation . ' - ' . $row->variation_name;
+                    }
+                    $rows[] = ['image' => $row->product_image, 'values' => [
+                        \Carbon\Carbon::parse($row->transaction_date)->format('d/m/Y'),
+                        $name,
+                        $row->sub_sku,
+                        !empty($row->supplier_business_name) ? $row->supplier_business_name : $row->supplier,
+                        $row->ref_no,
+                        (float) $row->purchase_qty,
+                        $row->unit,
+                        $row->unit_purchase_price,
+                        $row->subtotal,
+                    ]];
+                }
+
+                return ProductPhotoReportExport::download('Compras por producto', [
+                    ['label' => 'Fecha', 'width' => 12],
+                    ['label' => 'Producto', 'width' => 34],
+                    ['label' => 'SKU', 'width' => 14],
+                    ['label' => 'Proveedor', 'width' => 24],
+                    ['label' => 'N° referencia', 'width' => 15],
+                    ['label' => 'Cantidad', 'type' => 'qty', 'width' => 11, 'total' => true],
+                    ['label' => 'Unidad', 'width' => 10],
+                    ['label' => 'Costo unitario', 'type' => 'money', 'width' => 15],
+                    ['label' => 'Total', 'type' => 'money', 'width' => 16, 'total' => true],
+                ], $rows);
+            }
+
             return Datatables::of($query)
                 ->editColumn('product_name', function ($row) {
                     $product_name = $row->product_name;
@@ -1678,7 +1745,7 @@ class ReportController extends Controller
         }
 
         $business_id = $request->session()->get('user.business_id');
-        if ($request->ajax()) {
+        if ($request->ajax() || $request->has('export_photos')) {
             $variation_id = $request->get('variation_id', null);
             $query = TransactionSellLine::join(
                 'transactions as t',
@@ -1763,6 +1830,40 @@ class ReportController extends Controller
             $brand_id = $request->get('brand_id', null);
             if (!empty($brand_id)) {
                 $query->where('p.brand_id', $brand_id);
+            }
+
+            //Excel con foto del producto y solo columnas necesarias
+            if ($request->has('export_photos')) {
+                $rows = [];
+                foreach ($query->addSelect('p.image as product_image')->orderBy('t.transaction_date', 'desc')->get() as $row) {
+                    $name = $row->product_name;
+                    if ($row->product_type == 'variable') {
+                        $name .= ' - ' . $row->product_variation . ' - ' . $row->variation_name;
+                    }
+                    $rows[] = ['image' => $row->product_image, 'values' => [
+                        \Carbon\Carbon::parse($row->transaction_date)->format('d/m/Y h:i A'),
+                        $name,
+                        $row->sub_sku,
+                        !empty($row->supplier_business_name) ? $row->supplier_business_name : $row->customer,
+                        $row->invoice_no,
+                        (float) $row->sell_qty,
+                        $row->unit,
+                        $row->unit_sale_price,
+                        $row->subtotal,
+                    ]];
+                }
+
+                return ProductPhotoReportExport::download('Ventas por producto', [
+                    ['label' => 'Fecha', 'width' => 18],
+                    ['label' => 'Producto', 'width' => 34],
+                    ['label' => 'SKU', 'width' => 14],
+                    ['label' => 'Cliente', 'width' => 24],
+                    ['label' => 'N° factura', 'width' => 14],
+                    ['label' => 'Cantidad', 'type' => 'qty', 'width' => 11, 'total' => true],
+                    ['label' => 'Unidad', 'width' => 10],
+                    ['label' => 'Precio unitario', 'type' => 'money', 'width' => 15],
+                    ['label' => 'Total', 'type' => 'money', 'width' => 16, 'total' => true],
+                ], $rows);
             }
 
             return Datatables::of($query)
