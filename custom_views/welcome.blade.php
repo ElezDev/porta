@@ -1,0 +1,445 @@
+@extends('layouts.home')
+@section('title', config('app.name', 'ultimatePOS'))
+
+@section('content')
+    <style>
+        .cd-landing { position: relative; z-index: 1; }
+        .cd-hero {
+            padding: 54px 0 18px;
+        }
+        .cd-hero-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(320px, .95fr);
+            gap: 42px;
+            align-items: center;
+        }
+        .cd-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(88, 140, 230, .35);
+            background: rgba(21, 114, 232, .12);
+            color: #9ec2ff;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+        }
+        .cd-eyebrow::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, .18);
+        }
+        .cd-hero-title {
+            margin: 22px 0 0;
+            font-size: clamp(42px, 5.4vw, 64px);
+            font-weight: 800;
+            letter-spacing: -.04em;
+            line-height: 1.02;
+            color: #fff;
+        }
+        .cd-hero-tagline {
+            margin: 10px 0 0;
+            font-family: 'Sora', sans-serif;
+            font-size: clamp(22px, 2.4vw, 30px);
+            font-weight: 700;
+            color: #5b8cff;
+        }
+        .cd-hero-sub {
+            margin: 18px 0 0;
+            max-width: 460px;
+            color: #93a4c4;
+            font-size: 16.5px;
+            line-height: 1.7;
+        }
+        .cd-cta {
+            margin-top: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .cd-btn-primary { border-radius: 14px !important; padding: 14px 22px; }
+        .cd-btn-ghost {
+            border-radius: 14px !important;
+            padding: 14px 20px;
+            background: rgba(10, 22, 48, .55);
+            border-color: rgba(120, 150, 200, .22);
+        }
+
+        /* Live panel */
+        .cd-live {
+            padding: 18px;
+            border-radius: 22px;
+            border: 1px solid rgba(110, 150, 220, .22);
+            background: linear-gradient(180deg, rgba(18, 36, 74, .88), rgba(10, 22, 48, .92));
+            box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .7);
+        }
+        .cd-live-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            color: #c5d4ee;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .cd-live-head i { color: #6ea8ff; margin-right: 6px; }
+        .cd-live-dot {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, .14);
+            color: #34d399;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .cd-live-dot::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #34d399;
+        }
+        .cd-live-kpis {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        .cd-kpi {
+            padding: 16px 14px 14px;
+            border-radius: 14px;
+            background: rgba(8, 18, 40, .55);
+            border: 1px solid rgba(110, 150, 220, .12);
+        }
+        .cd-kpi span {
+            display: block;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #7d8db0;
+            margin-bottom: 8px;
+        }
+        .cd-kpi b {
+            display: block;
+            font-family: 'Sora', sans-serif;
+            font-size: 24px;
+            color: #fff;
+            letter-spacing: -.03em;
+        }
+        .cd-kpi em {
+            display: block;
+            margin-top: 4px;
+            font-style: normal;
+            font-size: 12px;
+            color: #34d399;
+            font-weight: 600;
+        }
+        .cd-kpi em.is-muted { color: #7d8db0; font-weight: 500; }
+        .cd-live-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 14px;
+            background: rgba(21, 114, 232, .16);
+            border: 1px solid rgba(59, 130, 246, .18);
+        }
+        .cd-live-item-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #2563eb;
+            color: #fff;
+            flex: 0 0 auto;
+        }
+        .cd-live-item strong { display: block; color: #fff; font-size: 13.5px; }
+        .cd-live-item small { color: #9fb0cc; font-size: 12.5px; }
+        .cd-live-item .cd-live-price {
+            margin-left: auto;
+            color: #dbe7ff;
+            font-weight: 700;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        /* Features */
+        .cd-features { padding: 28px 0 22px; }
+        .cd-features-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+        .cd-card {
+            position: relative;
+            padding: 22px 20px 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(110, 150, 220, .16);
+            background: linear-gradient(180deg, rgba(16, 32, 64, .72), rgba(10, 22, 46, .8));
+            min-height: 210px;
+        }
+        .cd-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+        .cd-card-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #fff;
+            background: #2563eb;
+        }
+        .cd-card-tag {
+            padding: 5px 9px;
+            border-radius: 999px;
+            background: rgba(37, 99, 235, .18);
+            color: #93b8ff;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+        .cd-card h3 {
+            margin: 0 0 8px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+        }
+        .cd-card p {
+            margin: 0;
+            color: #8ea0bf;
+            font-size: 14.5px;
+            line-height: 1.55;
+        }
+
+        /* Coming soon */
+        .cd-soon {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin: 8px 0 36px;
+            padding: 18px 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(110, 150, 220, .16);
+            background: linear-gradient(90deg, rgba(16, 36, 78, .85), rgba(12, 24, 52, .78));
+        }
+        .cd-soon-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #2563eb;
+            color: #fff;
+            font-size: 18px;
+            flex: 0 0 auto;
+        }
+        .cd-soon-kicker {
+            margin: 0 0 4px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #7ea6ff;
+        }
+        .cd-soon-kicker .cd-pill {
+            display: inline-block;
+            margin-left: 8px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(37, 99, 235, .28);
+            color: #c7d9ff;
+            font-size: 10px;
+            letter-spacing: .04em;
+        }
+        .cd-soon h3 {
+            margin: 0 0 4px;
+            font-size: 18px;
+            color: #fff;
+        }
+        .cd-soon p { margin: 0; color: #8ea0bf; font-size: 14px; }
+        .cd-soon .cd-btn { margin-left: auto; white-space: nowrap; }
+
+        .cd-footer {
+            border-top: 1px solid rgba(110, 150, 220, .12);
+            padding: 22px 0 26px;
+            color: #7d8db0;
+            font-size: 13.5px;
+        }
+        .cd-footer-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .cd-footer-links { display: flex; gap: 18px; }
+        .cd-footer-links a { color: #7d8db0; }
+        .cd-footer-links a:hover { color: #fff; }
+        .cd-footer-links a.is-strong { color: #dbe7ff; font-weight: 600; }
+
+        @media (max-width: 980px) {
+            .cd-hero-grid, .cd-features-grid { grid-template-columns: 1fr 1fr; }
+            .cd-hero-grid { gap: 28px; }
+            .cd-soon { flex-wrap: wrap; }
+            .cd-soon .cd-btn { margin-left: 0; width: 100%; }
+        }
+        @media (max-width: 720px) {
+            .cd-hero { padding-top: 28px; }
+            .cd-hero-grid, .cd-features-grid, .cd-live-kpis { grid-template-columns: 1fr; }
+            .cd-footer-inner { flex-direction: column; text-align: center; }
+            .cd-cta .cd-btn { width: 100%; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .cd-btn { transition: none; }
+        }
+    </style>
+
+    <main class="cd-landing">
+        <section class="cd-hero">
+            <div class="cd-container cd-hero-grid">
+                <div>
+                    <span class="cd-eyebrow">Plataforma de gestión integral</span>
+                    <h1 class="cd-hero-title">{{ config('app.name', 'ultimatePOS') }}</h1>
+                    <p class="cd-hero-tagline">{{ env('APP_TITLE') ?: 'All in One place' }}</p>
+                    <p class="cd-hero-sub">
+                        Ventas, inventario, compras y reportes en un solo lugar.
+                        Simple, rápido y a la medida de tu negocio.
+                    </p>
+                    <div class="cd-cta">
+                        @auth
+                            <a class="cd-btn cd-btn-primary" href="{{ route('home') }}">Ir al panel →</a>
+                        @else
+                            <a class="cd-btn cd-btn-primary" href="{{ route('login') }}">Ir al panel →</a>
+                        @endauth
+                        @if(Route::has('repair-status'))
+                            <a class="cd-btn cd-btn-ghost" href="{{ route('repair-status') }}">Estado de reparación</a>
+                        @endif
+                    </div>
+                </div>
+
+                <aside class="cd-live" aria-label="Vista previa del panel">
+                    <div class="cd-live-head">
+                        <span><i class="fas fa-th-large"></i> Panel en vivo · Hoy</span>
+                        <span class="cd-live-dot">Caja abierta</span>
+                    </div>
+                    <div class="cd-live-kpis">
+                        <div class="cd-kpi">
+                            <span>Ventas hoy</span>
+                            <b>$455,700</b>
+                            <em>+18% vs ayer</em>
+                        </div>
+                        <div class="cd-kpi">
+                            <span>Comprobantes</span>
+                            <b>64</b>
+                            <em class="is-muted">POS activo</em>
+                        </div>
+                        <div class="cd-kpi">
+                            <span>Reparaciones</span>
+                            <b>12</b>
+                            <em class="is-muted">4 listas</em>
+                        </div>
+                    </div>
+                    <div class="cd-live-item">
+                        <span class="cd-live-item-icon"><i class="fas fa-mobile-alt"></i></span>
+                        <div>
+                            <strong>ORD-4821 · iPhone 14 Pro</strong>
+                            <small>Cambio de módulo · Listo para retirar</small>
+                        </div>
+                        <span class="cd-live-price">$85,000</span>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <section class="cd-features" aria-label="Qué puedes hacer">
+            <div class="cd-container">
+                <div class="cd-features-grid">
+                    <article class="cd-card">
+                        <div class="cd-card-top">
+                            <div class="cd-card-icon"><i class="fas fa-cash-register"></i></div>
+                            <span class="cd-card-tag">POS</span>
+                        </div>
+                        <h3>Ventas y caja</h3>
+                        <p>Cobra rápido, administra tu caja y emite comprobantes al instante. Pronto con facturación electrónica.</p>
+                    </article>
+                    <article class="cd-card">
+                        <div class="cd-card-top">
+                            <div class="cd-card-icon"><i class="fas fa-boxes"></i></div>
+                            <span class="cd-card-tag">Stock</span>
+                        </div>
+                        <h3>Inventario</h3>
+                        <p>Controla existencias, alertas de stock y movimientos por sucursal.</p>
+                    </article>
+                    <article class="cd-card">
+                        <div class="cd-card-top">
+                            <div class="cd-card-icon"><i class="fas fa-file-invoice"></i></div>
+                            <span class="cd-card-tag">Control</span>
+                        </div>
+                        <h3>Compras y gastos</h3>
+                        <p>Registra compras, gastos y proveedores con total trazabilidad.</p>
+                    </article>
+                    <article class="cd-card">
+                        <div class="cd-card-top">
+                            <div class="cd-card-icon"><i class="fas fa-chart-line"></i></div>
+                            <span class="cd-card-tag">Al día</span>
+                        </div>
+                        <h3>Reportes</h3>
+                        <p>Visualiza tus ventas, utilidades y desempeño en tiempo real.</p>
+                    </article>
+                </div>
+
+                <div class="cd-soon">
+                    <div class="cd-soon-icon"><i class="fas fa-cog"></i></div>
+                    <div>
+                        <p class="cd-soon-kicker">Próximamente · Facturación electrónica <span class="cd-pill">Nuevo módulo</span></p>
+                        <h3>Emite facturas electrónicas autorizadas directo desde tu caja</h3>
+                        <p>Sin sistemas externos ni doble carga: genera comprobantes fiscales al instante en cada venta.</p>
+                    </div>
+                    @auth
+                        <a class="cd-btn cd-btn-ghost" href="{{ route('home') }}">Acceso anticipado</a>
+                    @else
+                        <a class="cd-btn cd-btn-ghost" href="{{ route('login') }}">Acceso anticipado</a>
+                    @endauth
+                </div>
+            </div>
+        </section>
+
+        <footer class="cd-footer">
+            <div class="cd-container cd-footer-inner">
+                <span>{{ config('app.name', 'ultimatePOS') }} · {{ env('APP_TITLE') ?: 'All in One place' }}</span>
+                <nav class="cd-footer-links">
+                    @if(Route::has('pricing') && config('app.env') != 'demo')
+                        <a href="{{ route('pricing') }}">Precios</a>
+                    @endif
+                    @if(Route::has('repair-status'))
+                        <a href="{{ route('repair-status') }}">Estado de reparación</a>
+                    @endif
+                    @auth
+                        <a class="is-strong" href="{{ route('home') }}">Ir al panel</a>
+                    @else
+                        <a class="is-strong" href="{{ route('login') }}">Ir al panel</a>
+                    @endauth
+                </nav>
+            </div>
+        </footer>
+    </main>
+@endsection
