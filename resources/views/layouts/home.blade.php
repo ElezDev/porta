@@ -35,18 +35,41 @@
             html, body { margin: 0; padding: 0; }
             body.cd-body {
                 min-height: 100vh;
-                background:
-                    radial-gradient(1100px 600px at 78% -8%, rgba(21, 114, 232, .32), transparent 60%),
-                    radial-gradient(900px 520px at 10% 6%, rgba(56, 189, 248, .16), transparent 55%),
-                    var(--cd-navy-900);
                 color: var(--cd-text);
                 font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
                 -webkit-font-smoothing: antialiased;
                 text-rendering: optimizeLegibility;
+                background-color: #050814;
+                background-image:
+                    radial-gradient(circle, rgba(148, 163, 184, .22) 1px, transparent 1px);
+                background-size: 18px 18px;
+                padding: 12px;
+            }
+            .cd-shell {
+                position: relative;
+                min-height: calc(100vh - 24px);
+                overflow: hidden;
+                border-radius: 28px;
+                border: 1px solid rgba(255,255,255,.08);
+                background:
+                    radial-gradient(900px 480px at 18% 8%, rgba(21, 114, 232, .18), transparent 58%),
+                    radial-gradient(800px 420px at 88% 12%, rgba(56, 189, 248, .10), transparent 52%),
+                    linear-gradient(180deg, #07122b 0%, #06101f 100%);
+            }
+            .cd-shell::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
+                background-image:
+                    linear-gradient(rgba(88, 120, 180, .07) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(88, 120, 180, .07) 1px, transparent 1px);
+                background-size: 56px 56px;
+                mask-image: radial-gradient(ellipse at center, #000 40%, transparent 78%);
             }
             h1, h2, h3, h4 { font-family: 'Sora', 'Inter', sans-serif; }
             a { text-decoration: none; }
-            .cd-container { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+            .cd-container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
 
             /* Buttons */
             .cd-btn {
@@ -89,9 +112,10 @@
     </head>
 
     <body class="cd-body">
-        @include('layouts.partials.home_header')
-
-        @yield('content')
+        <div class="cd-shell">
+            @include('layouts.partials.home_header')
+            @yield('content')
+        </div>
 
         @include('layouts.partials.javascripts')
 

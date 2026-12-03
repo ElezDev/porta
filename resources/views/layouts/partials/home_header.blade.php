@@ -3,10 +3,10 @@
         position: sticky;
         top: 0;
         z-index: 50;
-        background: rgba(7, 15, 34, .74);
-        -webkit-backdrop-filter: blur(14px);
-        backdrop-filter: blur(14px);
-        border-bottom: 1px solid var(--cd-line);
+        background: transparent;
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border-bottom: 0;
     }
     .cd-nav-inner {
         display: flex;
@@ -26,20 +26,17 @@
         letter-spacing: -.01em;
     }
     .cd-brand-mark {
-        position: relative;
-        width: 28px;
-        height: 28px;
-        border-radius: 9px;
-        background: linear-gradient(135deg, #38bdf8, #1572E8 55%, #1e3f8f);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: #1572E8;
+        color: #fff;
+        font-size: 15px;
         box-shadow: 0 8px 18px -8px rgba(21, 114, 232, .95);
         flex: 0 0 auto;
-    }
-    .cd-brand-mark::after {
-        content: '';
-        position: absolute;
-        inset: 8px;
-        border-radius: 4px;
-        background: rgba(255, 255, 255, .9);
     }
 
     .cd-nav-menu {
@@ -139,7 +136,7 @@
 <header class="cd-nav">
     <div class="cd-container cd-nav-inner">
         <a class="cd-brand" href="/">
-            <span class="cd-brand-mark" aria-hidden="true"></span>
+            <span class="cd-brand-mark" aria-hidden="true"><i class="fas fa-th-large"></i></span>
             <span>{{ config('app.name', 'ultimatePOS') }}</span>
         </a>
 
@@ -149,9 +146,7 @@
 
         <nav class="cd-nav-menu" id="cd-nav-menu" aria-label="Principal">
             <ul class="cd-nav-links">
-                @if(Auth::check())
-                    <li><a href="{{ action('HomeController@index') }}">@lang('home.home')</a></li>
-                @endif
+                <li><a href="/" class="{{ request()->is('/') ? 'is-active' : '' }}">Inicio</a></li>
                 @if(Route::has('frontend-pages') && config('app.env') != 'demo' && !empty($frontend_pages))
                     @foreach($frontend_pages as $page)
                         <li><a href="{{ action('\Modules\Superadmin\Http\Controllers\PageController@showPage', $page->slug) }}">{{ $page->title }}</a></li>
@@ -166,16 +161,11 @@
             </ul>
 
             <div class="cd-nav-actions">
-                @if (Route::has('login'))
-                    @if(!Auth::check())
-                        <a class="cd-nav-login" href="{{ route('login') }}">@lang('lang_v1.login')</a>
-                        @if(config('constants.allow_registration'))
-                            <a class="cd-btn cd-btn-primary cd-btn-sm" href="{{ route('business.getRegister') }}">@lang('lang_v1.register')</a>
-                        @endif
-                    @else
-                        <a class="cd-btn cd-btn-primary cd-btn-sm" href="{{ action('HomeController@index') }}">@lang('home.home')</a>
-                    @endif
-                @endif
+                @auth
+                    <a class="cd-btn cd-btn-primary cd-btn-sm" href="{{ action('HomeController@index') }}">Ir al panel</a>
+                @else
+                    <a class="cd-btn cd-btn-primary cd-btn-sm" href="{{ route('login') }}">Ir al panel</a>
+                @endauth
             </div>
         </nav>
     </div>
