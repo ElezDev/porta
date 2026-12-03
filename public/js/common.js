@@ -137,7 +137,18 @@ $(document).ready(function() {
         return dt.columns(':visible').indexes().filter(function(i) {
             var th = $(dt.column(i).header());
             var txt = $.trim(th.text()).toLowerCase();
-            return !th.hasClass('no-export') && !th.find('input[type="checkbox"]').length && skip.indexOf(txt) == -1;
+            if (th.hasClass('no-export') || th.find('input[type="checkbox"]').length || skip.indexOf(txt) != -1) {
+                return false;
+            }
+            //Solo columnas con datos: si ninguna fila tiene valor, no se exporta
+            var has_data = false;
+            $(dt.column(i, { search: 'applied' }).nodes()).each(function() {
+                if ($.trim($(this).text()) !== '') {
+                    has_data = true;
+                    return false;
+                }
+            });
+            return has_data || !dt.rows({ search: 'applied' }).count();
         }).toArray();
     }
     function __export_action(button_name) {

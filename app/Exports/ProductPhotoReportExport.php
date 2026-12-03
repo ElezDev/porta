@@ -35,8 +35,24 @@ class ProductPhotoReportExport implements FromArray, WithEvents, WithTitle
     {
         $this->title = $title;
         $this->subtitle = $subtitle;
-        $this->columns = $columns;
-        $this->rows = $rows;
+
+        //Solo columnas con datos: si nadie tiene, p. ej., marca, la columna no sale.
+        //En cuanto algún producto la tenga llena, vuelve a aparecer sola.
+        $keep = empty($rows) ? array_keys($columns) : [];
+        foreach (empty($rows) ? [] : $columns as $i => $col) {
+            foreach ($rows as $row) {
+                $v = $row['values'][$i] ?? null;
+                if ($v !== null && trim((string) $v) !== '') {
+                    $keep[] = $i;
+                    break;
+                }
+            }
+        }
+        $this->columns = array_values(array_intersect_key($columns, array_flip($keep)));
+        $this->rows = array_map(function ($row) use ($keep) {
+            $row['values'] = array_values(array_intersect_key($row['values'], array_flip($keep)));
+            return $row;
+        }, $rows);
         $this->currency = trim($currency);
     }
 
