@@ -161,6 +161,21 @@ $(document).ready(function() {
     }
     //Tablas que tienen exportación a Excel con foto del producto (se genera en el servidor)
     var __photo_export_tables = ['stock_report_table', 'product_purchase_report_table', 'product_sell_report_table', 'product_table'];
+    function __photo_export_available(dt) {
+        return __photo_export_tables.indexOf($(dt.table().node()).attr('id')) != -1;
+    }
+    //Descarga el reporte generado en el servidor con los mismos filtros de la tabla
+    function __photo_export_action(format) {
+        return function(e, dt) {
+            var params = $.extend({}, dt.ajax.params());
+            $.each(['draw', 'columns', 'order', 'start', 'length', 'search'], function(i, k) {
+                delete params[k];
+            });
+            params.export_photos = format;
+            var url = dt.ajax.url();
+            window.location = url + (url.indexOf('?') == -1 ? '?' : '&') + $.param(params);
+        };
+    }
 
     var buttons = [
         // {
@@ -195,18 +210,14 @@ $(document).ready(function() {
         {
             text: '<i class="fa fa-image" aria-hidden="true"></i> ' + (LANG.export_excel_photos || 'Excel con fotos'),
             className: 'btn-sm',
-            available: function(dt) {
-                return __photo_export_tables.indexOf($(dt.table().node()).attr('id')) != -1;
-            },
-            action: function(e, dt) {
-                var params = $.extend({}, dt.ajax.params());
-                $.each(['draw', 'columns', 'order', 'start', 'length', 'search'], function(i, k) {
-                    delete params[k];
-                });
-                params.export_photos = 1;
-                var url = dt.ajax.url();
-                window.location = url + (url.indexOf('?') == -1 ? '?' : '&') + $.param(params);
-            },
+            available: __photo_export_available,
+            action: __photo_export_action('xlsx'),
+        },
+        {
+            text: '<i class="fa fa-file-pdf" aria-hidden="true"></i> ' + (LANG.export_pdf_photos || 'PDF con fotos'),
+            className: 'btn-sm',
+            available: __photo_export_available,
+            action: __photo_export_action('pdf'),
         },
         {
             extend: 'print',

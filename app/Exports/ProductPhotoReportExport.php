@@ -71,9 +71,84 @@ class ProductPhotoReportExport implements FromArray, WithEvents, WithTitle
         $parts[] = count($rows) . ' registro(s)';
 
         $export = new self($title, implode('  ·  ', array_filter($parts)), $columns, $rows, session('currency.symbol', ''));
-        $file = \Illuminate\Support\Str::slug($title) . '-' . date('Y-m-d') . '.xlsx';
+        $file = \Illuminate\Support\Str::slug($title) . '-' . date('Y-m-d');
 
-        return \Maatwebsite\Excel\Facades\Excel::download($export, $file);
+        if (request()->input('export_photos') === 'pdf') {
+            return $export->pdf($file . '.pdf');
+        }
+
+        return \Maatwebsite\Excel\Facades\Excel::download($export, $file . '.xlsx');
+    }
+
+    /**
+     * Mismo reporte (mismas columnas y filas) en PDF con la foto del producto.
+     */
+    public function pdf(string $filename)
+    {
+        @ini_set('memory_limit', '512M');
+        @set_time_limit(300);
+
+        $dec = session('currency.decimal_separator', '.');
+        $thou = session('currency.thousand_separator', ',');
+        $symbol = $this->currency;
+        $fmt = function ($v, $type) use ($dec, $thou, $symbol) {
+            if ($v === '' || $v === null) {
+                return '';
+            }
+            if ($type == 'money') {
+                return trim($symbol . ' ' . number_format((float) $v, 2, $dec, $thou));
+            }
+            if ($type == 'qty') {
+                $n = (float) $v;
+                return number_format($n, floor($n) == $n ? 0 : 2, $dec, $thou);
+            }
+            return $v;
+        };
+
+        $rows = [];
+        $totals = [];
+        foreach ($this->rows as $row) {
+            $cells = [];
+            foreach ($this->columns as $i => $col) {
+                $type = $col['type'] ?? 'text';
+                $v = $row['values'][$i] ?? '';
+                if (!empty($col['total']) && $v !== '' && $v !== null) {
+                    $totals[$i] = ($totals[$i] ?? 0) + (float) $v;
+                }
+                $cells[] = $fmt($v, $type);
+            }
+            $rows[] = ['image' => $this->thumbnail($row['image'] ?? null), 'cells' => $cells];
+        }
+        $total_cells = [];
+        foreach ($this->columns as $i => $col) {
+            $total_cells[] = isset($totals[$i]) ? $fmt($totals[$i], $col['type'] ?? 'qty') : '';
+        }
+
+        $html = view('report.partials.photo_report_pdf', [
+            'title' => $this->title,
+            'subtitle' => $this->subtitle,
+            'columns' => $this->columns,
+            'rows' => $rows,
+            'total_cells' => $totals ? $total_cells : null,
+        ])->render();
+
+        $mpdf = new \Mpdf\Mpdf([
+            'tempDir' => public_path('uploads/temp'),
+            'mode' => 'utf-8',
+            'format' => count($this->columns) > 6 ? 'A4-L' : 'A4',
+            'margin_left' => 10, 'margin_right' => 10, 'margin_top' => 12, 'margin_bottom' => 14,
+            'autoScriptToLang' => true,
+            'autoLangToFont' => true,
+        ]);
+        $mpdf->SetTitle($this->title);
+        $mpdf->setFooter($this->title . '||Página {PAGENO} de {nbpg}');
+        $mpdf->shrink_tables_to_fit = 1;
+        $mpdf->WriteHTML($html);
+
+        return response($mpdf->Output($filename, 'S'), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ]);
     }
 
     public function title(): string

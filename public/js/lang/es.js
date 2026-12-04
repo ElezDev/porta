@@ -69,6 +69,7 @@ LANG = {
 "export_to_csv": "Exportar a CSV", 
 "export_to_excel": "Exportar a Excel", 
 "export_excel_photos": "Excel con fotos", 
+"export_pdf_photos": "PDF con fotos", 
 "export_to_pdf": "Exportar a PDF", 
 "print": "Impresión", 
 "col_vis": "Visibilidad de columna", 
