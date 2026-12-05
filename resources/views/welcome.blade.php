@@ -345,8 +345,8 @@
                     <h1 class="cd-hero-title">{{ config('app.name', 'ultimatePOS') }}</h1>
                     <p class="cd-hero-tagline">{{ env('APP_TITLE') ?: 'All in One place' }}</p>
                     <p class="cd-hero-sub">
-                        Ventas, inventario, compras y reportes en un solo lugar.
-                        Simple, rápido y a la medida de tu negocio.
+                        Controla tus ventas, impulsa tu estrategia digital y analiza tus resultados en un solo lugar.
+                        Una solución ágil, escalable y adaptada a tus necesidades.
                     </p>
                     <div class="cd-cta">
                         @auth
@@ -399,38 +399,39 @@
                 <div class="cd-features-grid">
                     <article class="cd-card">
                         <div class="cd-card-top">
-                            <div class="cd-card-icon"><i class="fas fa-cash-register"></i></div>
-                            <span class="cd-card-tag">POS</span>
+                            <div class="cd-card-icon"><i class="fas fa-shopping-cart"></i></div>
+                            <span class="cd-card-tag">24/7</span>
                         </div>
-                        <h3>Ventas y caja</h3>
-                        <p>Cobra rápido, administra tu caja y emite comprobantes al instante. Pronto con facturación electrónica.</p>
+                        <h3>Web &amp; E-commerce</h3>
+                        <p>Tu tienda online rápida, segura y lista para vender 24/7.</p>
                     </article>
                     <article class="cd-card">
                         <div class="cd-card-top">
-                            <div class="cd-card-icon"><i class="fas fa-boxes"></i></div>
-                            <span class="cd-card-tag">Stock</span>
+                            <div class="cd-card-icon"><i class="fas fa-qrcode"></i></div>
+                            <span class="cd-card-tag">QR</span>
                         </div>
-                        <h3>Inventario</h3>
-                        <p>Controla existencias, alertas de stock y movimientos por sucursal.</p>
+                        <h3>Conversión QR</h3>
+                        <p>Lleva clientes de tus puntos físicos directo a comprar en segundos.</p>
                     </article>
                     <article class="cd-card">
                         <div class="cd-card-top">
-                            <div class="cd-card-icon"><i class="fas fa-file-invoice"></i></div>
-                            <span class="cd-card-tag">Control</span>
+                            <div class="cd-card-icon"><i class="fas fa-chart-pie"></i></div>
+                            <span class="cd-card-tag">En vivo</span>
                         </div>
-                        <h3>Compras y gastos</h3>
-                        <p>Registra compras, gastos y proveedores con total trazabilidad.</p>
+                        <h3>Estadísticas</h3>
+                        <p>Analítica en tiempo real para entender cómo navegan y compran tus usuarios.</p>
                     </article>
                     <article class="cd-card">
                         <div class="cd-card-top">
                             <div class="cd-card-icon"><i class="fas fa-chart-line"></i></div>
-                            <span class="cd-card-tag">Al día</span>
+                            <span class="cd-card-tag">Métricas</span>
                         </div>
                         <h3>Reportes</h3>
-                        <p>Visualiza tus ventas, utilidades y desempeño en tiempo real.</p>
+                        <p>Métricas claras de rendimiento para tomar decisiones y escalar tus ventas.</p>
                     </article>
                 </div>
 
+                {{-- Facturación electrónica: oculto por ahora
                 <div class="cd-soon">
                     <div class="cd-soon-icon"><i class="fas fa-cog"></i></div>
                     <div>
@@ -444,6 +445,7 @@
                         <a class="cd-btn cd-btn-ghost" href="{{ route('login') }}">Acceso anticipado</a>
                     @endauth
                 </div>
+                --}}
             </div>
         </section>
 
