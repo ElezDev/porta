@@ -332,8 +332,146 @@
             .cd-footer-inner { flex-direction: column; text-align: center; }
             .cd-cta .cd-btn { width: 100%; }
         }
+
+        /* ===== Premium motion ===== */
+        @keyframes cdFadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+        @keyframes cdPulseRing {
+            0%   { box-shadow: 0 0 0 0 rgba(59, 130, 246, .55); }
+            70%  { box-shadow: 0 0 0 9px rgba(59, 130, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
+        @keyframes cdPulseGreen {
+            0%   { box-shadow: 0 0 0 0 rgba(52, 211, 153, .6); }
+            70%  { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+        }
+        @keyframes cdHeartbeat {
+            0%, 40%, 100% { transform: scale(1); }
+            10% { transform: scale(1.12); }
+            20% { transform: scale(.97); }
+            30% { transform: scale(1.08); }
+        }
+        @keyframes cdShimmer { to { background-position: 200% center; } }
+        @keyframes cdFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @keyframes cdGlow {
+            0%, 100% { box-shadow: 0 10px 30px -10px rgba(37, 99, 235, .55); }
+            50%      { box-shadow: 0 14px 40px -8px rgba(59, 130, 246, .85); }
+        }
+        @keyframes cdSpin { to { transform: rotate(360deg); } }
+        @keyframes cdIconHalo {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0), 0 8px 20px -8px rgba(37, 99, 235, .6); }
+            50%      { box-shadow: 0 0 0 6px rgba(37, 99, 235, .14), 0 8px 24px -6px rgba(59, 130, 246, .8); }
+        }
+
+        /* Hero entrance (staggered) */
+        .cd-hero-grid > div > * { animation: cdFadeUp .8s cubic-bezier(.2, .7, .2, 1) both; }
+        .cd-hero-grid > div > :nth-child(1) { animation-delay: .05s; }
+        .cd-hero-grid > div > :nth-child(2) { animation-delay: .15s; }
+        .cd-hero-grid > div > :nth-child(3) { animation-delay: .25s; }
+        .cd-hero-grid > div > :nth-child(4) { animation-delay: .35s; }
+        .cd-hero-grid > div > :nth-child(5) { animation-delay: .45s; }
+
+        /* Status dots: heartbeat */
+        .cd-eyebrow::before { animation: cdPulseRing 2s ease-out infinite; }
+        .cd-live-dot::before { animation: cdPulseGreen 1.8s ease-out infinite; }
+
+        /* Tagline shimmer */
+        .cd-hero-tagline {
+            background: linear-gradient(90deg, #5b8cff 0%, #9ec2ff 25%, #5b8cff 50%, #38bdf8 75%, #5b8cff 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: cdFadeUp .8s cubic-bezier(.2, .7, .2, 1) .25s both, cdShimmer 6s linear infinite;
+        }
+
+        /* Primary CTA: glow + shine sweep */
+        .cd-cta .cd-btn-primary {
+            position: relative;
+            overflow: hidden;
+            animation: cdGlow 2.8s ease-in-out infinite;
+            transition: transform .25s ease;
+        }
+        .cd-cta .cd-btn-primary::after {
+            content: "";
+            position: absolute;
+            top: 0; left: -60%;
+            width: 40%; height: 100%;
+            background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .35), transparent);
+            transform: skewX(-20deg);
+            transition: left .6s ease;
+        }
+        .cd-cta .cd-btn-primary:hover { transform: translateY(-2px); }
+        .cd-cta .cd-btn-primary:hover::after { left: 120%; }
+        .cd-cta .cd-btn-ghost { transition: transform .25s ease, border-color .25s ease; }
+        .cd-cta .cd-btn-ghost:hover { transform: translateY(-2px); border-color: rgba(120, 170, 255, .5); }
+
+        /* Live panel: entrance, float and rotating border light */
+        .cd-live {
+            position: relative;
+            isolation: isolate;
+            animation: cdFadeUp 1s cubic-bezier(.2, .7, .2, 1) .3s both, cdFloat 6s ease-in-out 1.3s infinite;
+        }
+        .cd-live::before {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            padding: 1px;
+            background: conic-gradient(from var(--cd-angle, 0deg), transparent 0 70%, rgba(96, 165, 250, .9) 80%, transparent 90%);
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            z-index: -1;
+        }
+        @property --cd-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+        @keyframes cdAngle { to { --cd-angle: 360deg; } }
+        .cd-live::before { animation: cdAngle 5s linear infinite; }
+        .cd-kpi { transition: transform .25s ease, border-color .25s ease; }
+        .cd-kpi:hover { transform: translateY(-3px); border-color: rgba(96, 165, 250, .35); }
+        .cd-live-item-icon { animation: cdHeartbeat 2.6s ease-in-out infinite; }
+
+        /* Feature cards: reveal, lift, spotlight, icon heartbeat */
+        .cd-card {
+            overflow: hidden;
+            transition: transform .35s cubic-bezier(.2, .7, .2, 1), border-color .35s ease, box-shadow .35s ease;
+        }
+        .cd-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(59, 130, 246, .18), transparent 65%);
+            opacity: 0;
+            transition: opacity .35s ease;
+            pointer-events: none;
+        }
+        .cd-card > * { position: relative; }
+        .cd-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(96, 165, 250, .45);
+            box-shadow: 0 24px 50px -24px rgba(37, 99, 235, .55);
+        }
+        .cd-card:hover::before { opacity: 1; }
+        .cd-card-icon { animation: cdIconHalo 3s ease-in-out infinite; transition: transform .35s ease; }
+        .cd-card:nth-child(2) .cd-card-icon { animation-delay: .75s; }
+        .cd-card:nth-child(3) .cd-card-icon { animation-delay: 1.5s; }
+        .cd-card:nth-child(4) .cd-card-icon { animation-delay: 2.25s; }
+        .cd-card:hover .cd-card-icon { animation: cdHeartbeat 1.2s ease-in-out infinite; }
+
+        /* Scroll reveal (only when JS is active, so content shows without it) */
+        .cd-js .cd-reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); }
+        .cd-js .cd-reveal.is-in { opacity: 1; transform: none; }
+        .cd-js .cd-reveal.is-in:hover { transform: translateY(-6px); }
+
         @media (prefers-reduced-motion: reduce) {
             .cd-btn { transition: none; }
+            .cd-landing *, .cd-landing *::before, .cd-landing *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+            .cd-js .cd-reveal { opacity: 1; transform: none; }
         }
     </style>
 
@@ -481,4 +619,37 @@
             </div>
         </footer>
     </main>
+
+    <script>
+        (function () {
+            var cards = document.querySelectorAll('.cd-features .cd-card');
+            if (!cards.length) return;
+            var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            if ('IntersectionObserver' in window && !reduce) {
+                document.documentElement.classList.add('cd-js');
+                var io = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (e) {
+                        if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+                    });
+                }, { threshold: 0.15 });
+                cards.forEach(function (card, i) {
+                    card.classList.add('cd-reveal');
+                    card.style.transitionDelay = (i * 0.1) + 's';
+                    card.addEventListener('transitionend', function clear(ev) {
+                        if (ev.propertyName === 'opacity') { card.style.transitionDelay = ''; card.removeEventListener('transitionend', clear); }
+                    });
+                    io.observe(card);
+                });
+            }
+
+            cards.forEach(function (card) {
+                card.addEventListener('pointermove', function (e) {
+                    var r = card.getBoundingClientRect();
+                    card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+                    card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+                });
+            });
+        })();
+    </script>
 @endsection
